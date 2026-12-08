@@ -1775,8 +1775,10 @@ function loadStorage() {
   if (!progress.patterns || typeof progress.patterns !== 'object' || Array.isArray(progress.patterns)) progress.patterns = {};
   if (old && !FLAG('fill')) { saveSettings(); saveProgress(); }
 }
-function saveSettings() { writeJSON(SETTINGS_KEY, settings); }
-function saveProgress() { if (!FLAG('fill')) writeJSON(SAVE_KEY, progress); }
+// bot / demo / no-save runs (?auto ?nosave ?demo ?capture) must never overwrite the real player's saved data
+const NOSAVE = FLAG('auto') || FLAG('nosave') || FLAG('demo') || FLAG('capture') || !!(typeof Arena !== 'undefined' && Arena.quiet);
+function saveSettings() { if (!NOSAVE) writeJSON(SETTINGS_KEY, settings); }
+function saveProgress() { if (!FLAG('fill') && !NOSAVE) writeJSON(SAVE_KEY, progress); }
 loadStorage();
 // ?low forces the low tier for this visit without saving it
 let LOW = FLAG('low') || settings.quality === 'low';
@@ -1928,7 +1930,8 @@ function finishLevel(def, seed, rng, n, tiles, palette, pick) {
   if (def.weathered) {
     const { matched } = evaluate(pz, slots);
     const hasInner = new Uint8Array(N);
-    for (const m of matched) if (innerEdge(n, m.p, m.k)) hasInner[m.p] = 1;
+    // evaluate() lists a shared inner edge once (on the lower/right tile), so mark the neighbour it touches too
+    for (const m of matched) if (innerEdge(n, m.p, m.k)) { hasInner[m.p] = 1; hasInner[m.k === 0 ? m.p - n : m.p - 1] = 1; }
     const cold = [], warm = [];
     for (let p = 0; p < N; p++) { const t = tiles[slots[p].t]; if (t.fixed) continue; (hasInner[p] ? warm : cold).push(t.id); }
     const order = shuffle(cold, rng).concat(shuffle(warm, rng));
@@ -2143,7 +2146,7 @@ const I18N = {
     chapter: 'Bölüm', level: 'Seviye', moves: 'Hamle', par: 'Par', stars: 'Yıldız', edges: 'Kenar', restart: 'Yeniden', paused: 'Mola', resume: 'Devam',
     settings: 'Ayarlar', masterVolume: 'Ana ses', musicVolume: 'Müzik', sfxVolume: 'Efektler', language: 'Dil', quality: 'Grafik', qualityLow: 'Düşük', qualityHigh: 'Yüksek', fullscreen: 'Tam ekran', fullscreenToggle: 'Aç / kapat', close: 'Kapat',
     newRecord: 'Yeni rekor!', howtoBtn: 'Nasıl oynanır?', loadingAssets: 'Atölye hazırlanıyor… {n}/{m}', qualityNote: 'Kenar yumuşatma bir sonraki açılışta değişir', settingsTip: 'Ayarlar',
-    backToTitle: 'Ana ekran', start: 'Başla', next: 'Sonraki', replay: 'Tekrar', best: 'En iyi', complete: 'Çini tamamlandı!', fired: 'Fırından çıktı ve duvara asıldı.',
+    backToTitle: 'Ana ekran', start: 'Başla', next: 'Sonraki', replay: 'Tekrar', best: 'En iyi', complete: 'Çini tamamlandı!', fired: 'Fırından çıktı ve duvara asıldı.', firedPat: 'Fırından çıktı. Desen kaydın güncellendi.',
     noHints: 'İpucu kalmadı', hintAd: 'Reklam izle: +1 ipucu', hintUsed: 'Bir çini yerine oturdu', undone: 'Geri alındı', nothingToUndo: 'Geri alınacak hamle yok',
     fixedTile: 'Bu çini sabit, oynamaz', notTwoSided: 'Bu çini tek yüzlü', noSwapHere: 'Bu bölümde çiniler yer değiştirmez', restarted: 'Pano baştan başladı',
     dailyUnlocked: 'Günün Çinisi açıldı!', allDone: 'Tüm panolar tamamlandı. Tebrikler, usta!', emptyCollection: 'Duvar henüz boş. İlk panoyu bitir, fırından çıksın!',
@@ -2181,7 +2184,7 @@ const I18N = {
     chapter: 'Chapter', level: 'Level', moves: 'Moves', par: 'Par', stars: 'Stars', edges: 'Edges', restart: 'Restart', paused: 'Paused', resume: 'Resume',
     settings: 'Settings', masterVolume: 'Master', musicVolume: 'Music', sfxVolume: 'Effects', language: 'Language', quality: 'Graphics', qualityLow: 'Low', qualityHigh: 'High', fullscreen: 'Fullscreen', fullscreenToggle: 'On / off', close: 'Close',
     newRecord: 'New record!', howtoBtn: 'How to play', loadingAssets: 'Preparing the workshop… {n}/{m}', qualityNote: 'Anti-aliasing changes on the next visit', settingsTip: 'Settings',
-    backToTitle: 'Title screen', start: 'Start', next: 'Next', replay: 'Replay', best: 'Best', complete: 'Panel complete!', fired: 'Fired in the kiln and hung on the wall.',
+    backToTitle: 'Title screen', start: 'Start', next: 'Next', replay: 'Replay', best: 'Best', complete: 'Panel complete!', fired: 'Fired in the kiln and hung on the wall.', firedPat: 'Fired in the kiln. Your pattern record was updated.',
     noHints: 'No hints left', hintAd: 'Watch an ad: +1 hint', hintUsed: 'One tile set right', undone: 'Undone', nothingToUndo: 'Nothing to undo',
     fixedTile: 'This tile is fixed', notTwoSided: 'This tile has one side', noSwapHere: 'Tiles cannot be swapped in this chapter', restarted: 'Board reset',
     dailyUnlocked: 'Daily Tile unlocked!', allDone: 'All panels complete. Congratulations, master!', emptyCollection: 'The wall is empty. Finish your first panel and fire it!',
@@ -2710,7 +2713,9 @@ window.addEventListener('resize', resize);
 // ---- lights ----
 // redesign lighting: warm afternoon window light (the one shadow caster), a cool sky fill from the window side so the
 // left faces of the props read, and the kiln as a warm point light that answers it from the right
-const hemi = new THREE.HemisphereLight('#ffd7a6', '#3d2214', 0.78); // stil-3d: warmer, lamp-lit like the song video scene.add(hemi);
+const hemi = new THREE.HemisphereLight('#ffd7a6', '#3d2214', 0.78); // stil-3d: warmer, lamp-lit like the song video
+// NOT added to the scene on purpose: the look (docs/ screenshots) was tuned without it; needs a visual check before enabling
+// scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffc683', 2.25);
 sun.position.set(-5.5, 8, -2.5); sun.target.position.set(0.5, 1, 0.5); scene.add(sun); scene.add(sun.target);
 sun.castShadow = !LOW;
@@ -3358,7 +3363,7 @@ function updateAssetLine() {
   const el = $('assetLine'); if (!el) return;
   const busy = !assetState.done && !NO_ASSETS;
   el.textContent = busy ? t('loadingAssets', { n: assetState.loaded, m: assetState.total || '…' }) : '';
-  for (const id of ['btnPlay', 'btnContinue', 'btnDaily']) $(id).disabled = busy || (id === 'btnDaily' && !dailyUnlocked());
+  for (const id of ['btnPlay', 'btnContinue', 'btnDaily', 'btnWorkshop']) $(id).disabled = busy || (id === 'btnDaily' && !dailyUnlocked());
 }
 function tiled(tex, repeatX, repeatY, color) {
   const map = tex.clone(); map.needsUpdate = true; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(repeatX, repeatY);
@@ -3559,10 +3564,20 @@ function buildTiles(withIntro) {
 }
 // v2: which tiles (by id) have all four edges matched, from an evaluate() result
 function fullTiles(matched) {
-  const n = G.pz.n, cnt = new Uint8Array(n * n), out = [];
-  for (const m of matched) cnt[m.p]++;
+  const n = G.pz.n, cnt = matchedPerSlot(n, matched), out = [];
   for (let p = 0; p < n * n; p++) out[G.tileBySlot[p].id] = cnt[p] === 4;
   return out;
+}
+// evaluate() lists a shared inner edge once (on the lower/right tile); this counts matched edges per slot for BOTH tiles.
+// If innerOnly, board-border edges are skipped.
+function matchedPerSlot(n, matched, innerOnly) {
+  const cnt = new Uint8Array(n * n);
+  for (const m of matched) {
+    if (innerOnly && !innerEdge(n, m.p, m.k)) continue;
+    cnt[m.p]++;
+    if (innerEdge(n, m.p, m.k)) cnt[m.k === 0 ? m.p - n : m.p - 1]++;
+  }
+  return cnt;
 }
 const GLOW_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; // same order as the preallocated uvs (0,0 1,0 1,1 0,1)
 function updateGlow() {
@@ -3649,9 +3664,11 @@ function bump(id, cls) { const el = $(id); el.classList.remove(cls); void el.off
 // v2 excavation: a weathered tile is restored once one of its inner edges matches its neighbour
 function checkRestores(matched) {
   const n = G.pz.n;
-  for (const m of matched) {
-    if (!innerEdge(n, m.p, m.k)) continue;
-    const tl = G.tileBySlot[m.p];
+  const inner = matchedPerSlot(n, matched, true);
+  for (let p = 0; p < n * n; p++) {
+    if (!inner[p]) continue;
+    const m = { p };
+    const tl = G.tileBySlot[p];
     if (!tl.weathered) continue;
     tl.weathered = false; tl.mat.map = G.slots[m.p].face ? tl.texB : tl.texA; tl.mat.needsUpdate = true;
     tl.sparkle = 1.3; G.sheenQueue.push(tl.id);
@@ -3778,7 +3795,7 @@ function onSolved() {
   if (G.levelIndex === 'pattern') {
     const code = G.pz.code, prev = progress.patterns[code];
     const improved = !prev || stars > prev.stars || (stars === prev.stars && moves < prev.moves);
-    if (improved) progress.patterns[code] = { stars, moves, ts: Date.now() };
+    if (improved) progress.patterns[code] = { stars, moves, ts: Date.now(), glaze: prev && prev.glaze };
     const codes = Object.keys(progress.patterns);
     if (codes.length > 40) { codes.sort((a, b) => (progress.patterns[a].ts || 0) - (progress.patterns[b].ts || 0)); for (const c of codes.slice(0, codes.length - 40)) delete progress.patterns[c]; }
     saveProgress(); G.newPiece = false;
@@ -3841,6 +3858,9 @@ function lockKiln(skipped) {
 }
 function finishKiln(glaze) {
   const entry = progress.collection.find(c => c.key === G.pz.key);
+  // a pattern link has no wall entry: keep its glaze in its own small record
+  const pr = G.levelIndex === 'pattern' && G.pz.code ? progress.patterns[G.pz.code] : null;
+  if (pr) { pr.glaze = betterGlaze(pr.glaze, glaze); saveProgress(); }
   if (entry) { entry.glaze = betterGlaze(entry.glaze, glaze); saveProgress(); pictureCache.delete(entry.key + '|' + ATLAS_CELL); pictureCache.delete(entry.key + '|224'); }
   G.result.glaze = entry ? entry.glaze : glaze;
   if (window.Arena && G.result.glaze === 'master') Arena.award('cini-ustasi:master-glaze', t('awMaster'));
@@ -4140,7 +4160,7 @@ function showComplete() {
   $('cRecord').classList.toggle('hidden', !r.record);
   $('cMoves').textContent = r.moves; $('cPar').textContent = r.par; $('cBest').innerHTML = r.best ? `${r.best.moves} <span style="font-size:15px">${starsHtml(r.best.stars)}</span>` : '—';
   $('cGlaze').innerHTML = glazeTag(r.glaze);
-  $('cNote').textContent = (G.newPiece ? t('newPiece') + '. ' : '') + t('fired') + (G.levelIndex === 'daily' && G.arenaDaily ? ' ' + t('dailyStreak', { s: G.arenaDaily.streak, b: G.arenaDaily.best }) : '');
+  $('cNote').textContent = (G.newPiece ? t('newPiece') + '. ' : '') + t(G.levelIndex === 'pattern' ? 'firedPat' : 'fired') + (G.levelIndex === 'daily' && G.arenaDaily ? ' ' + t('dailyStreak', { s: G.arenaDaily.streak, b: G.arenaDaily.best }) : '');
   $('btnShare').classList.toggle('hidden', !window.Arena);
   const cv = $('completePreview'); cv.getContext('2d').clearRect(0, 0, 256, 256); cv.getContext('2d').drawImage(G.transitPic, 0, 0, 256, 256);
   const last = G.levelIndex === 29 || typeof G.levelIndex === 'string';
@@ -4448,7 +4468,7 @@ gl.addEventListener('pointerdown', e => {
   // a second finger starts a pinch: cancel any tile drag too, or the tile would stay lifted at the last finger position
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchDist = Math.hypot(a.x - b.x, a.y - b.y); ptr.down = false; ptr.tile = null; ptr.camDrag = false; ptr.dragging = false; G.drag = null; clearTimeout(ptr.longTimer); return; }
   if (pointers.size > 1) return;
-  gl.setPointerCapture(e.pointerId);
+  try { gl.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already-cancelled pointer: play on without capture */ }
   ptr.down = true; ptr.sx = ptr.lastX = e.clientX; ptr.sy = ptr.lastY = e.clientY; ptr.moved = false; ptr.dragging = false; ptr.longFired = false; ptr.camDrag = false; ptr.noSwapToasted = false;
   ptr.tile = e.button === 2 ? null : pickTile(e);
   if (e.button === 2) { if (G.screen === 'workshop') workshopPick(e); else tryFlip(pickTile(e)); ptr.down = false; return; }
@@ -4677,7 +4697,11 @@ function frame(now) {
   if (G.coach) placeCoach();
   dbg.frames++; dbg.acc += dt; if (dbg.acc >= 0.5) { dbg.fps = dbg.frames / dbg.acc; dbg.frames = 0; dbg.acc = 0; renderDebug(); }
 }
-document.addEventListener('visibilitychange', () => { running = !document.hidden; if (document.hidden) Sound.pause(); else { Sound.resume(); last = performance.now(); } });
+document.addEventListener('visibilitychange', () => {
+  // respect the Arena accessibility switch "Pause when the tab is hidden" (default on)
+  if (document.hidden && window.Arena && Arena.settings && Arena.settings.autoPause === false) return;
+  running = !document.hidden; if (document.hidden) Sound.pause(); else { Sound.resume(); last = performance.now(); }
+});
 // arena-kit: no extra pause hook; the loop and the sound above already stop whenever the tab is hidden. The game has no
 // reduced-motion flag of its own to map (the kit's CSS rule stops the CSS animations).
 
@@ -4713,14 +4737,14 @@ function boot() {
   }
   const lv = PARAMS.get('level');
   if (lv === 'daily') startLevel('daily');
-  else if (lv) startLevel(clamp(parseInt(lv, 10) - 1, 0, 29));
+  else if (lv) startLevel(clamp((parseInt(lv, 10) || 1) - 1, 0, 29)); // a non-numeric ?level= falls back to level 1
   else {
     // a shared Desen Atölyesi link opens straight into its challenge; a bad one was ignored by readPatternHash
     const shared = readPatternHash();
     if (shared) { G.pattern = shared; startLevel('pattern'); toast(t('patternLoaded'), 'good'); } else showTitle();
   }
   const sc = PARAMS.get('screen');
-  if (sc === 'levels') showLevels(); else if (sc === 'collection') showCollection(); else if (sc === 'howto') showHowto(parseInt(PARAMS.get('ch') || '0', 10));
+  if (sc === 'levels') showLevels(); else if (sc === 'collection') showCollection(); else if (sc === 'howto') showHowto(clamp(parseInt(PARAMS.get('ch') || '0', 10) || 0, 0, t('howto').length - 1));
   else if (sc === 'settings') showSettings(); else if (sc === 'pause') showMenu(); else if (sc === 'workshop') openWorkshop(null);
   const sim = parseFloat(PARAMS.get('sim') || '0');
   if (sim > 0) window.ciniSim(sim);

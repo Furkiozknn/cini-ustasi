@@ -1,5 +1,17 @@
 # Değişiklik günlüğü
 
+## v2.1.1 · Aralık 2026 (kararlılık düzeltmeleri)
+
+- **Düzeltme:** Kazı Panosu'nda topraklı karo, sağ veya alt komşusuyla eşleşince de artık açılıyor; dört kenarı eşleşen her karo parıltı alıyor (önceden yalnızca sağ-alt köşe alıyordu). Bulmaca üretimi ve puanlama değişmedi.
+- **Düzeltme:** Desen Atölyesi'nde bir desen fırınlanınca kazanılan sır, desenin kendi kaydına yazılıyor; bitiş kartı desenler için «duvara asıldı» yerine doğru metni gösteriyor (TR/EN).
+- **Düzeltme:** `?auto`, `?nosave`, `?demo`, `?capture` ile açılan oturumlar gerçek oyuncunun kaydının üzerine yazmıyor.
+- **Düzeltme:** `?level=abc` veya `?screen=howto&ch=abc` gibi geçersiz adres parametreleri artık açılışı bozmuyor.
+- **Düzeltme:** Varlıklar yüklenirken «Desen Atölyesi» düğmesi diğer başlangıç düğmeleri gibi devre dışı kalıyor.
+- **Erişilebilirlik:** Erişilebilirlik penceresindeki «Sekme değişince duraklat» seçeneği kapatılınca oyun ve ses arka planda durmuyor.
+- **Dayanıklılık:** Dokunma/işaretçi yakalama hatası oyunu kesmiyor.
+
+Kayıt anahtarları aynı; mevcut kayıtlar olduğu gibi çalışır (desen kaydına yalnızca isteğe bağlı `glaze` alanı eklendi).
+
 ## v2.1 · Kasım 2026
 
 - **Yenilikler penceresi:** ana ekranın altında sürüm etiketi (v2.1 · Kasım 2026); tıklayınca bu güncellemenin maddeleri açılır (Türkçe ve İngilizce). Esc ile kapanır.
