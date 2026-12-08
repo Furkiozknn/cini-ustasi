@@ -39,6 +39,7 @@
 - **30 levels across 3 chapters:** Chapter 1 introduces tile rotation, Chapter 2 adds tile swapping, and Chapter 3 introduces fixed tiles and double-sided tiles you can flip, with boards scaling from 3x3 to 6x6.
 - **Par scoring, stars & daily boards:** 1 to 3 stars per level based on par, with undo, restart, 3 hints per level that each fix one tile, a live star meter, and fresh 4x4 daily boards unlocked after Chapter 1 (including excavation boards with 3 weathered tiles on odd days).
 - **Kiln firing & master glaze:** Solved panels glaze with a shine sweep and slide into the glowing kiln where a heat gauge rises; press Fire inside the glaze band to melt the frit into a glossy finish or dead centre for a master glaze, preserved across all 30 panels in the collection.
+- **Daily workshop goals:** three small goals a day (finish panels, a three-star panel, no hints, a glossy glaze, the Daily Tile, stars) with a streak of days where all three were done; kept on the device only (`arena.cini.quests`).
 - **Living workshop atmosphere:** Hand-painted Iznik motifs (tulip, carnation, saz leaf, rumi scroll) in cobalt, turquoise, coral, and emerald, accompanied by kiln embers, dust motes in window light over Lake Iznik, an animated cat on a stool, and authentic Hicaz oud plucks synthesized via Web Audio.
 - **Ultra-lean web performance:** A single `index.html` running Three.js r170 delivering a locked 60 fps at 21–58 draw calls on Intel UHD 620 (21 &rarr; 32 on title, 46 &rarr; 58 on level 10, 37 &rarr; 49 on level 22), with 358/358 unit tests passing and an automated `?auto` bot that clears all 30 levels with 0 JS errors.
 
@@ -78,9 +79,10 @@
 
 | Action | Mouse / touch | Keyboard |
 |---|---|---|
-| Rotate a tile 90 degrees | Click / tap | |
-| Swap two tiles (chapter 2 on) | Drag one onto the other | |
-| Flip a double-sided tile (chapter 3) | Right-click / long press | `F` on the hovered tile |
+| Pick a tile (keyboard cursor) | | Arrow keys |
+| Rotate a tile 90 degrees | Click / tap | `Space` / `Enter` on the cursor tile |
+| Swap two tiles (chapter 2 on) | Drag one onto the other | `Shift` + arrow |
+| Flip a double-sided tile (chapter 3) | Right-click / long press | `F` on the cursor or hovered tile |
 | Tilt the camera / zoom | Drag on the table / wheel or pinch | |
 | Fire the kiln (after a solve) | Fire button or tap the card; Skip | `Enter` / `Space` / `F` |
 | Undo / hint / restart | Top bar buttons | `Z` / `H` / `R` |
