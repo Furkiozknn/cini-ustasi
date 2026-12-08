@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026 (oynanış)
+
+- **Yeni:** Klavye ile pano kontrolü. Ok tuşları çini imlecini taşır, `Boşluk`/`Enter` döndürür, `F` ters çevirir, `Shift` + ok komşuyla yer değiştirir. Hamleler fare ve dokunmatikle aynı yoldan geçer; kural, par ve yıldızlar değişmedi. İmleç, azaltılmış harekette sabit altın parıltıyla görünür. Nasıl oynanır kartına bir satır eklendi (TR/EN).
+- **Yeni:** Günün atölye görevleri. Her gün üç küçük hedef (iki pano bitir, üç yıldız, ipucusuz bitir, parlak/usta sır, Günün Çinisi, toplam 6 yıldız) ve üçünü de bitirdiğin ardışık günlerden oluşan seri. Ana ekrandaki «Atölye görevleri» satırından ve Yenilikler penceresinden görülür. Yalnızca cihazda, yeni `arena.cini.quests` anahtarında saklanır.
+
+Puanlama, bulmaca üretimi ve mevcut kayıtlar (`arena.cini.save`, `arena.cini.settings`) değişmedi.
+
 ## v2.1.1 · Aralık 2026 (kararlılık düzeltmeleri)
 
 - **Düzeltme:** Kazı Panosu'nda topraklı karo, sağ veya alt komşusuyla eşleşince de artık açılıyor; dört kenarı eşleşen her karo parıltı alıyor (önceden yalnızca sağ-alt köşe alıyordu). Bulmaca üretimi ve puanlama değişmedi.

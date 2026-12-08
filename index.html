@@ -592,6 +592,7 @@ kbd{font-family:var(--font); background:#fff; border:1px solid var(--cobalt); bo
       </div>
       <div class="tiny" id="progressLine" style="margin-top:10px"></div>
       <div class="tiny" id="dailyLine" style="margin-top:4px"></div>
+      <div class="credit" style="margin-top:0"><button type="button" class="verbtn" id="btnQuest"></button></div>
       <div class="tiny" id="titleFact" style="margin-top:8px; line-height:1.35; max-width:420px; margin-left:auto; margin-right:auto"></div>
       <div class="credit"><button type="button" class="verbtn" id="btnNews"></button><span aria-hidden="true"> · </span><a href="https://furkiozknn.github.io/" id="lnkMore" data-i18n="moreGames">Diğer oyunlar</a></div>
       <div class="tiny creditLine">Claude Game Arena · Claude Fable 5.1</div>
@@ -665,6 +666,9 @@ kbd{font-family:var(--font); background:#fff; border:1px solid var(--cobalt); bo
     <div class="card tilePanel news">
       <h2 id="newsTitle" data-i18n="newsTitle">Yenilikler</h2>
       <div class="tiny" id="newsVer"></div>
+      <h3 data-i18n="questHead">Günün atölye görevleri</h3>
+      <ul id="questList"></ul>
+      <div class="tiny" id="questMeta"></div>
       <h3 data-i18n="newsLedger">Atölye defterim</h3>
       <div class="ledger" id="newsLedger"></div>
       <h3 id="newsWhat"></h3>
@@ -2169,8 +2173,10 @@ const I18N = {
     patternName: 'Atölye Deseni', patternLoaded: 'Paylaşılan desen yüklendi', patternBad: 'Desen linki okunamadı, yok sayıldı',
     coachPattern: 'Paylaşılan desen: çinileri döndür, motifleri eşleştir ve deseni yeniden kur.', coachPatternSwap: 'Paylaşılan desen: çinileri döndür ve yer değiştir, deseni yeniden kur.',
     shapeNames: ['Lale', 'Karanfil', 'Saz yaprağı', 'Rumi', 'Gül'], colorNames: ['Kobalt', 'Turkuaz', 'Mercan', 'Zümrüt'],
+    questHead: 'Günün atölye görevleri', questLine: 'Atölye görevleri {d}/3 · seri {s}', questDone: 'Görev tamam: {q}', questAll: 'Bugünün üç görevi tamam!', questTotal: 'Üç görevi bitirdiğin gün: {n}',
+    quest: { solve: 'İki pano bitir', three: 'Bir panoyu üç yıldızla bitir', nohint: 'Bir panoyu ipucu almadan bitir', glaze: 'Bir panoyu parlak ya da usta sırla fırınla', daily: 'Günün Çinisi\'ni bitir', stars: 'Toplam 6 yıldız topla' },
     howto: [
-      { title: 'Kenarları eşleştir', lines: ['Bir çiniye dokun: 90° döner.', 'Komşu kenarlardaki motifler aynı olmalı: aynı şekil, aynı renk.', 'Kenar şeridi yalnızca dış çerçeveye bakar.', 'Eşleşen kenarlar altın gibi parlar. <kbd>Z</kbd> geri al, <kbd>H</kbd> ipucu, <kbd>R</kbd> yeniden, <kbd>P</kbd> mola.'] },
+      { title: 'Kenarları eşleştir', lines: ['Bir çiniye dokun: 90° döner.', 'Komşu kenarlardaki motifler aynı olmalı: aynı şekil, aynı renk.', 'Kenar şeridi yalnızca dış çerçeveye bakar.', 'Eşleşen kenarlar altın gibi parlar. <kbd>Z</kbd> geri al, <kbd>H</kbd> ipucu, <kbd>R</kbd> yeniden, <kbd>P</kbd> mola.', 'Klavye: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> çini seç, <kbd>Boşluk</kbd> döndür, <kbd>F</kbd> ters çevir, <kbd>Shift</kbd> + ok yer değiştir.'] },
       { title: 'Yer değiştir', lines: ['Bir çiniyi sürükleyip başka bir çininin üstüne bırak: yer değişirler.', 'Dokunmak yine döndürür. Doğru çiniyi doğru yere koy, sonra çevir.', 'Masaya sürükleyerek bakış açısını, tekerlekle yakınlığı ayarla.'] },
       { title: 'Usta işi', lines: ['Pirinç çivili çiniler sabittir: yerinde durur, dönmez.', 'Ok işaretli çiniler çift yüzlüdür: sağ tık, uzun bas ya da üstündeyken <kbd>F</kbd>, ters yüz olur.', 'Panolar 6×6\'ya kadar büyür. Köşelerden başla, sabit çinileri rehber al.'] },
       { title: 'Günün Çinisi', lines: ['Her gün yeni bir 4×4 pano. Döndür, yer değiştir, en az hamleyle bitir.', 'Bugünkü en iyi derecen kaydedilir.'] },
@@ -2207,8 +2213,10 @@ const I18N = {
     patternName: 'Workshop Pattern', patternLoaded: 'Shared pattern loaded', patternBad: 'The pattern link could not be read and was ignored',
     coachPattern: 'A shared pattern: rotate the tiles, match the motifs and rebuild the design.', coachPatternSwap: 'A shared pattern: rotate and swap the tiles to rebuild the design.',
     shapeNames: ['Tulip', 'Carnation', 'Saz leaf', 'Rumi', 'Rosette'], colorNames: ['Cobalt', 'Turquoise', 'Coral', 'Emerald'],
+    questHead: "Today's workshop goals", questLine: 'Workshop goals {d}/3 · streak {s}', questDone: 'Goal done: {q}', questAll: "All three of today's goals are done!", questTotal: 'Days with all three goals done: {n}',
+    quest: { solve: 'Finish two panels', three: 'Finish a panel with three stars', nohint: 'Finish a panel without a hint', glaze: 'Fire a panel with a glossy or master glaze', daily: "Finish today's Daily Tile", stars: 'Earn 6 stars in total' },
     howto: [
-      { title: 'Match the edges', lines: ['Tap a tile: it turns 90°.', 'Motifs on neighbouring edges must be the same: same shape, same colour.', 'The border band only faces the outer frame.', 'Matching edges glow gold. <kbd>Z</kbd> undo, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>P</kbd> pause.'] },
+      { title: 'Match the edges', lines: ['Tap a tile: it turns 90°.', 'Motifs on neighbouring edges must be the same: same shape, same colour.', 'The border band only faces the outer frame.', 'Matching edges glow gold. <kbd>Z</kbd> undo, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>P</kbd> pause.', 'Keyboard: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> pick a tile, <kbd>Space</kbd> rotate, <kbd>F</kbd> flip, <kbd>Shift</kbd> + arrow swap.'] },
       { title: 'Swap places', lines: ['Drag a tile onto another tile: they swap places.', 'Tapping still rotates. Put the right tile in the right place, then turn it.', 'Drag on the table to tilt the view, scroll to zoom.'] },
       { title: "Master's work", lines: ['Tiles with a brass nail are fixed: they stay put and do not turn.', 'Tiles with an arrow mark are double-sided: right-click, long-press or <kbd>F</kbd> while hovering to flip.', 'Boards grow up to 6×6. Start from the corners and use the fixed tiles as guides.'] },
       { title: 'Daily Tile', lines: ['A new 4×4 board every day. Rotate, swap, finish in as few moves as you can.', "Today's best result is saved."] },
@@ -3495,6 +3503,69 @@ const DAYKEY = /^\d{4}-\d{2}-\d{2}$/.test(PARAMS.get('daykey') || '') ? PARAMS.g
 const todayKey = () => DAYKEY || dailyKey();
 const levelKey = idx => idx === 'daily' ? 'D' + todayKey() : idx === 'pattern' ? 'P' + (G.pz && G.pz.code || '') : idx === 'workshop' ? 'W' : 'L' + (idx + 1);
 const isUnlocked = idx => idx === 'daily' ? dailyUnlocked() : idx === 0 || !!progress.best['L' + idx];
+
+// ---- Tur 2: atolye gorevleri (gunluk 3 mini hedef + seri). Kendi kayit anahtari; denge/puan/bulmaca uretimine dokunmaz ----
+const QUEST_KEY = 'arena.cini.quests';
+const QUEST_POOL = ['solve', 'three', 'nohint', 'glaze', 'daily', 'stars'];
+const QUEST_GOAL = { solve: 2, three: 1, nohint: 1, glaze: 1, daily: 1, stars: 6 };
+const quests = { day: '', list: [], prog: {}, done: false, streak: 0, last: '', total: 0 };
+(function loadQuests() {
+  if (FLAG('fresh')) { try { localStorage.removeItem(QUEST_KEY); } catch (e) { } return; }
+  const q = readJSON(QUEST_KEY); if (!q || typeof q !== 'object') return;
+  if (typeof q.day === 'string') quests.day = q.day;
+  if (Array.isArray(q.list)) quests.list = [...new Set(q.list.filter(x => QUEST_POOL.includes(x)))].slice(0, 3);
+  if (q.prog && typeof q.prog === 'object') for (const k of QUEST_POOL) if (Number.isFinite(q.prog[k])) quests.prog[k] = Math.min(QUEST_GOAL[k], Math.floor(Math.max(0, q.prog[k])));
+  quests.done = q.done === true;
+  for (const k of ['streak', 'total']) if (Number.isFinite(q[k]) && q[k] > 0) quests[k] = Math.floor(q[k]);
+  if (typeof q.last === 'string') quests.last = q.last;
+})();
+const dayShift = (key, d) => { const ms = Date.parse(key + 'T00:00:00Z'); return Number.isFinite(ms) ? new Date(ms + d * 864e5).toISOString().slice(0, 10) : ''; };
+function questsFor(key) {
+  const pool = QUEST_POOL.filter(k => k !== 'daily' || dailyUnlocked());
+  const ms = Date.parse(key + 'T00:00:00Z'), start = Number.isFinite(ms) ? ((Math.floor(ms / 864e5) % pool.length) + pool.length) % pool.length : 0;
+  return [0, 1, 2].map(i => pool[(start + i) % pool.length]);
+}
+// a new day (or a damaged record) starts a fresh list; the streak survives until a day is missed
+function questSync() {
+  const day = todayKey();
+  if (quests.day !== day || quests.list.length !== 3 || (!quests.done && quests.list.includes('daily') && !dailyUnlocked())) { quests.day = day; quests.list = questsFor(day); quests.prog = {}; quests.done = false; }
+}
+const questCount = () => quests.list.filter(k => (quests.prog[k] || 0) >= QUEST_GOAL[k]).length;
+const questStreak = () => { const prev = dayShift(quests.day, -1); return (quests.last && (quests.last === quests.day || (prev && quests.last === prev))) ? quests.streak : 0; };
+function questEvent(kind, v) {
+  if (AUTO || G.simulating) return;
+  questSync();
+  if (quests.done) return;
+  const was = quests.list.filter(k => (quests.prog[k] || 0) >= QUEST_GOAL[k]);
+  const add = (k, n) => { if (quests.list.includes(k)) quests.prog[k] = Math.min(QUEST_GOAL[k], (quests.prog[k] || 0) + n); };
+  if (kind === 'solve') {
+    add('solve', 1); add('stars', v.stars);
+    if (v.stars >= 3) add('three', 1);
+    if (v.hints >= 3) add('nohint', 1);
+    if (v.daily) add('daily', 1);
+  } else if (kind === 'glaze' && (v === 'glossy' || v === 'master')) add('glaze', 1);
+  const now = quests.list.filter(k => (quests.prog[k] || 0) >= QUEST_GOAL[k]);
+  if (now.length === quests.list.length && quests.list.length === 3) {
+    quests.done = true;
+    if (quests.last !== quests.day) {
+      const prev = dayShift(quests.day, -1);
+      quests.total++; quests.streak = (prev && quests.last === prev) ? quests.streak + 1 : 1; quests.last = quests.day;
+    }
+    toast(t('questAll'), 'good'); Sound.star();
+  } else {
+    let ping = false;
+    for (const k of now) if (!was.includes(k)) { toast(t('questDone', { q: t('quest')[k] }), 'good'); ping = true; }
+    if (ping) Sound.star();
+  }
+  if (!NOSAVE && !FLAG('fill') && (!DAYKEY || DAYKEY === dailyKey())) writeJSON(QUEST_KEY, quests);
+}
+function renderQuests() {
+  questSync();
+  const b = $('btnQuest'); b.textContent = t('questLine', { d: questCount(), s: questStreak() });
+  b.title = t('questHead'); b.setAttribute('aria-label', t('questHead') + ': ' + b.textContent);
+  $('questList').innerHTML = quests.list.map(k => { const g = QUEST_GOAL[k], c = Math.min(g, quests.prog[k] || 0); return '<li>' + (c >= g ? '✓ ' : '') + t('quest')[k] + ' (' + c + '/' + g + ')</li>'; }).join('');
+  $('questMeta').textContent = t('questTotal', { n: quests.total });
+}
 function dailyUnlocked() { for (let i = 0; i < 10; i++) if (!progress.best['L' + (i + 1)]) return false; return true; }
 const dailyName = key => t(excavationDay(key) ? 'excavationName' : 'dailyName');
 function levelDisplayName(idx) { return idx === 'daily' ? dailyName(todayKey()) : idx === 'pattern' ? t('patternName') : idx === 'workshop' ? t('workshop') : LEVEL_NAMES[idx][lang === 'tr' ? 0 : 1]; }
@@ -3738,7 +3809,7 @@ function startLevel(idx) {
     G.pz = generateLevel(def, seed);
   }
   G.pz.key = levelKey(idx);
-  G.slots = G.pz.start.map(s => ({ ...s })); G.history = []; G.hints = 3; G.seq = null; G.kiln = null; G.hintAdUsed = false;
+  G.slots = G.pz.start.map(s => ({ ...s })); G.history = []; G.hints = 3; G.seq = null; G.kiln = null; G.hintAdUsed = false; G.kb = null;
   G.bot.plan = null; G.bot.i = 0; G.bot.timer = 0.6;
   TEX_SIZE = LOW ? 128 : 256; CAM.focus.set(0, 0, 0);
   G.stack = [];
@@ -3789,7 +3860,7 @@ function showFact(i) {
 function hideFact() { $('factCard').classList.add('hidden'); clearTimeout(factTimer); }
 function onSolved() {
   G.screen = 'completing';
-  G.drag = null; G.hover = null;
+  G.drag = null; G.hover = null; G.kb = null;
   const moves = moveCount(), par = G.pz.par, stars = starsFor(moves, par);
   // a pattern link keeps its own small record (not the 30-level progress, not the wall collection)
   if (G.levelIndex === 'pattern') {
@@ -3817,6 +3888,7 @@ function onSolved() {
     if (!wallList().includes(entry)) entry.ts = Date.now();
   }
   saveProgress();
+  questEvent('solve', { stars, hints: G.hints, daily: G.levelIndex === 'daily' });   // Tur 2: daily workshop goals
   G.result = { moves, par, stars, best: progress.best[key], record: improved && !!prev, glaze: entry.glaze || null };
   G.seq = { phase: 'glow', t: 0 };
   G.transitPic = paintBoardPicture(G.pz, 256, entry.glaze);
@@ -3863,6 +3935,7 @@ function finishKiln(glaze) {
   if (pr) { pr.glaze = betterGlaze(pr.glaze, glaze); saveProgress(); }
   if (entry) { entry.glaze = betterGlaze(entry.glaze, glaze); saveProgress(); pictureCache.delete(entry.key + '|' + ATLAS_CELL); pictureCache.delete(entry.key + '|224'); }
   G.result.glaze = entry ? entry.glaze : glaze;
+  if (G.levelIndex !== 'pattern') questEvent('glaze', glaze);   // Tur 2: this firing's glaze (not the best on record)
   if (window.Arena && G.result.glaze === 'master') Arena.award('cini-ustasi:master-glaze', t('awMaster'));
   G.transitPic = paintBoardPicture(G.pz, 256, G.result.glaze);
   $('kilnScreen').classList.add('hidden'); G.kiln = null; G.screen = 'completing';
@@ -4082,6 +4155,7 @@ function renderNews() {
   let streak = 0; try { if (window.Arena) streak = Arena.daily(undefined, { dayKey: +todayKey().replace(/-/g, '') }).best || 0; } catch (e) { }
   const cells = [[completedCount() + '/30', 'ledPanels'], [totalStars(), 'ledStars'], [threeStarCount(), 'ledThree'], [col.filter(c => c.glaze === 'master').length, 'ledMaster'], [col.filter(c => c.glaze === 'glossy').length, 'ledGlossy'], [streak, 'ledStreak']];
   $('newsLedger').innerHTML = cells.map(([v, k]) => '<div><b>' + v + '</b><span>' + t(k) + '</span></div>').join('');
+  renderQuests();
 }
 function showNews() { renderNews(); openOverlay('news'); focusSoon('btnNewsClose'); }
 function showSettings() { syncSettingsUI(); openOverlay('settings'); focusSoon('volMaster'); }
@@ -4374,6 +4448,7 @@ on('btnMenuHelp', () => { Sound.ui(); showHowto(currentChapter()); });
 on('btnMenuTitle', () => { Sound.ui(); showTitle(); });
 on('btnSettingsClose', () => { Sound.ui(); closeOverlay(); });
 on('btnNews', () => { Sound.ui(); showNews(); });
+on('btnQuest', () => { Sound.ui(); showNews(); });
 on('btnNewsClose', () => { Sound.ui(); closeOverlay(); });
 on('setLangTr', () => setLang('tr')); on('setLangEn', () => setLang('en'));
 on('setQLow', () => setQuality('low')); on('setQHigh', () => setQuality('high'));
@@ -4430,8 +4505,37 @@ window.addEventListener('keydown', e => {
   if (k === 'x') { toggleSound(); return; }
   if (k === 'l') { setLang(lang === 'tr' ? 'en' : 'tr'); return; }
   if (G.screen !== 'playing') return;
-  if (k === 'z') undo(); else if (k === 'h') useHint(); else if (k === 'r') restartLevel(); else if (k === 'f') tryFlip(G.hover);
+  if (kbNav(e, k)) { e.preventDefault(); return; }
+  if (k === 'z') undo(); else if (k === 'h') useHint(); else if (k === 'r') restartLevel(); else if (k === 'f') tryFlip(G.kb != null ? G.tileBySlot[G.kb] : G.hover);
 });
+// Tur 2: keyboard board control. Arrows move the tile cursor, Space/Enter rotate, F flips (above), Shift+arrow swaps with the neighbour.
+// Same performMove path as touch and mouse, so rules, par and stars are unchanged.
+const KB_DIRS = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
+function kbNav(e, k) {
+  if (G.screen !== 'playing' || !G.pz || G.kiln || G.seq) return false;
+  const n = G.pz.n, d = KB_DIRS[k], act = k === ' ' || k === 'enter';
+  if (!d && !act) return false;
+  if (act && e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return false;   // let a focused button keep its own Space/Enter
+  const focused = d && e.target && e.target.closest && e.target.closest('button, a');
+  if (focused && focused.blur) focused.blur();   // once arrows steer the board, Space/Enter should rotate instead of activating a previously clicked HUD button
+  if (G.kb == null || G.kb < 0 || G.kb >= n * n) { G.kb = (n >> 1) * n + (n >> 1); Sound.ui(); return true; }   // the first press only shows the cursor
+  const tl = G.tileBySlot[G.kb]; if (!tl) return true;
+  if (act) {
+    if (tl.fixed) { toast(t('fixedTile'), 'bad'); Sound.deny(); shake(tl); return true; }
+    performMove({ type: 'rot', p: G.kb });
+    return true;
+  }
+  const c = clamp((G.kb % n) + d[0], 0, n - 1), r = clamp(((G.kb / n) | 0) + d[1], 0, n - 1), ns = r * n + c;
+  if (ns === G.kb) return true;
+  if (e.shiftKey) {
+    if (!G.pz.mech.swap) { toast(t('noSwapHere')); return true; }
+    const other = G.tileBySlot[ns]; if (!other) return true;
+    if (tl.fixed || other.fixed) { toast(t('fixedTile'), 'bad'); Sound.deny(); shake(tl.fixed ? tl : other); return true; }
+    performMove({ type: 'swap', a: G.kb, b: ns });
+  } else Sound.ui();
+  if (G.screen === 'playing') G.kb = ns;
+  return true;
+}
 
 // ============================================================================
 //  Pointer input: tap = rotate, drag tile = swap, right-click / long-press = flip, drag table = tilt, wheel/pinch = zoom
@@ -4464,7 +4568,7 @@ function shake(tl) { tl.shake = 0.35; }
 const gl = renderer.domElement;
 gl.addEventListener('pointerdown', e => {
   Sound.unlock();
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); G.kb = null;   // Tur 2: pointer takes over from the keyboard cursor
   // a second finger starts a pinch: cancel any tile drag too, or the tile would stay lifted at the last finger position
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchDist = Math.hypot(a.x - b.x, a.y - b.y); ptr.down = false; ptr.tile = null; ptr.camDrag = false; ptr.dragging = false; G.drag = null; clearTimeout(ptr.longTimer); return; }
   if (pointers.size > 1) return;
@@ -4549,8 +4653,11 @@ function updateTiles(dt) {
       if (f.t >= 1) { tl.flip = null; fx = 0; }
     }
     if (tl.shake > 0) { tl.shake -= dt; if (!calm()) fx += Math.sin(tl.shake * 60) * 0.08 * (tl.shake / 0.35); }   // reduce motion: no wobble (the moves counter still flags it)
+    if (G.kb === tl.slot && G.screen === 'playing') lift += 0.07;   // Tur 2: keyboard cursor lift stays visible even over a coached/sparkling tile
     if (tl.sparkle > 0) { tl.sparkle -= dt * 1.2; tl.mat.emissive.setRGB(0.5 * tl.sparkle, 0.4 * tl.sparkle, 0.1 * tl.sparkle); if (tl.sparkle <= 0) tl.mat.emissive.setScalar(0); }
     else if (G.coach && G.coach.tileId === tl.id && G.screen === 'playing') { const p = calm() ? 0.22 : 0.16 + 0.13 * Math.sin(G.time * 5); tl.mat.emissive.setRGB(p * 0.9, p * 0.7, p * 0.2); } // v2 coach: the target tile pulses gold
+    else if (G.kb === tl.slot && G.screen === 'playing') { const p = calm() ? 0.2 : 0.14 + 0.08 * Math.sin(G.time * 6); tl.mat.emissive.setRGB(p * 0.9, p * 0.7, p * 0.2); tl.kbLit = true; }   // Tur 2: keyboard cursor (steady gold under reduce motion)
+    else if (tl.kbLit) { tl.kbLit = false; tl.mat.emissive.setScalar(0); }
     tl.lift += (lift - tl.lift) * (1 - Math.exp(-dt * 16));
     tl.pivot.position.set(tl.x, 0.06 + tl.lift, tl.z);
     tl.mesh.rotation.set(fx, tl.visAngle, 0);
