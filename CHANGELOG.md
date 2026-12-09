@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026 (cilalama)
+
+- **Yeni:** Ayarlar'da «Eşleşmeyen kenarlar» seçeneği. Açıkken henüz eşleşmeyen kenarlar tahtada soluk kırmızıyla işaretlenir; yüksek karşıtlıkta daha belirgindir. Varsayılan kapalıdır, yalnızca görsel bir yardımdır: ipucu sayısı, par ve yıldızlar değişmez. Kayıt: `arena.cini.settings` içinde isteğe bağlı `edgeHint` alanı.
+- **Yeni:** Paylaşım metni çözümü ele vermeden özet verir: yıldızlar, hamle/par, ipucu sayısı (ya da «ipucusuz»), sır ve günlük panoda seri. Karo yerleşimi içermez. TR/EN.
+
+Puanlama, bulmaca üretimi ve mevcut kayıtlar değişmedi.
+
 ## v2.2 · Aralık 2026 (oynanış)
 
 - **Yeni:** Klavye ile pano kontrolü. Ok tuşları çini imlecini taşır, `Boşluk`/`Enter` döndürür, `F` ters çevirir, `Shift` + ok komşuyla yer değiştirir. Hamleler fare ve dokunmatikle aynı yoldan geçer; kural, par ve yıldızlar değişmedi. İmleç, azaltılmış harekette sabit altın parıltıyla görünür. Nasıl oynanır kartına bir satır eklendi (TR/EN).
