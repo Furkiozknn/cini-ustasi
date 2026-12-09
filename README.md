@@ -91,6 +91,8 @@
 | Buttons | Tap | `Tab`, `Enter` / `Space` |
 
 - **Global hotkeys:** `P` / `Esc` pause, `M` music, `X` effects, `L` language, `Z` undo, `H` hint, `R` restart.
+- **Unmatched-edge marks (optional):** Settings > "Unmatched edges" marks edges that do not match yet in faint red. Off by default; hints, par and stars are unaffected.
+- **Spoiler-free sharing:** The share text lists stars, moves/par, hints used, glaze and daily streak, never the tile layout.
 - **Audio control:** Sound effects and music volumes are adjustable in settings or the pause menu, synthesised entirely with Web Audio API.
 - **Touch:** Full touch support with tap to rotate, drag-and-drop to swap, long press to flip, pinch to zoom, and dedicated mobile HUD layouts.
 - **Persistence:** Settings (master, music and effects volume, TR / EN, Low / High graphics, fullscreen) are saved in `localStorage` under `arena.cini.settings`; stars, unlocked levels and the collection under `arena.cini.save`, with **Continue** on the title screen. The first visit follows browser language and picks Low graphics on touch devices or CPUs with 4 threads or fewer.
